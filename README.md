@@ -216,7 +216,8 @@ while ($true) {
 
 Every line replaces the one before, and lines that are not such JSON are skipped. A row with a `url` opens that page; only `http://` and
 `https://` work. A row with an `id` instead sends `{"click":"that id"}` to the standard input of the plugin, and an island without a panel sends
-`{"click":""}`. Print at most ten lines a second, and flush after each one: many languages hold output back when no one is watching.
+`{"click":""}`. A row can have a `chart` of numbers from 0 to 1: one, as in `"chart": [0.6]`, is a bar, and more, the oldest first, are a line of
+the last 120. Print at most ten lines a second, and flush after each one: many languages hold output back when no one is watching.
 
 To Smooth an idle plugin costs about 0.3 MB and no processor time. The program itself is another matter: PowerShell alone takes some 70 MB, so
 for something you keep on all day a small compiled program is the better choice.

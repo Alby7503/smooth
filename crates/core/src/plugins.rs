@@ -8,6 +8,8 @@ static NAMES: Mutex<Vec<&'static str>> = Mutex::new(vec![]);
 /// What it is in the settings: `plugin:name`.
 const PREFIX: &str = "plugin:";
 const ROWS: usize = 50;
+/// Of a chart. A panel is not wide enough to tell more of them apart.
+const POINTS: usize = 120;
 
 /// A plugin, by the name of its folder.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -90,6 +92,8 @@ pub struct Face {
 pub struct Row {
     pub title: String,
     pub sub: String,
+    /// From 0 to 1, the oldest first. One number is a bar, more of them are a line.
+    pub chart: Vec<f32>,
     /// Opened by a click.
     pub url: String,
     /// Without an address: what the plugin is told when it is clicked.
@@ -105,6 +109,8 @@ pub fn face(line: &str) -> Option<Face> {
     for r in &mut f.rows {
         clean(&mut r.title, 160);
         clean(&mut r.sub, 160);
+        r.chart.drain(..r.chart.len().saturating_sub(POINTS));
+        r.chart.iter_mut().for_each(|v| *v = v.clamp(0.0, 1.0));
         // Titles and addresses often come from the web, and Windows would start a program as readily as a page.
         if !(r.url.starts_with("https://") || r.url.starts_with("http://")) || r.url.contains(|c: char| c.is_control() || c.is_whitespace()) {
             r.url.clear();
@@ -152,6 +158,15 @@ mod tests {
         assert_eq!(face("Traceback (most recent call last):"), None);
         assert_eq!(face("{\"text\": 3}"), None);
         assert_eq!(face(&format!("{{\"text\":\"{}\"}}", "ż".repeat(500))).unwrap().text.chars().count(), 40);
+    }
+    #[test]
+    fn a_chart_keeps_its_newest_numbers_between_0_and_1() {
+        let chart = |list: &str| Some(face(&format!("{{\"panel\":[{{\"chart\":{list}}}]}}"))?.rows.remove(0).chart);
+        assert_eq!(chart("[-3, 0.5, 1, 72, 1e300]"), Some(vec![0.0, 0.5, 1.0, 1.0, 1.0]));
+        assert_eq!(chart("[]"), Some(vec![]));
+        assert_eq!(chart("[\"a\"]"), None);
+        let long = chart(&format!("[{}0.25]", "1,".repeat(500))).unwrap();
+        assert_eq!((long.len(), long.last()), (POINTS, Some(&0.25)));
     }
     #[test]
     fn a_click_opens_pages_and_never_programs() {
