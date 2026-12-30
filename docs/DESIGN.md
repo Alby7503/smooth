@@ -231,7 +231,7 @@ comes forward instead. A message never puts a window away, as a click on the ico
 
 ## Plugins
 
-A plugin is a process that prints lines; the README has the format. `core/plugins.rs` reads the lines, `platform/plugins.rs` runs the process,
+A plugin is a process that prints lines; the README has the format, and [PLUGINS.md](PLUGINS.md) how it can grow. `core/plugins.rs` reads the lines, `platform/plugins.rs` runs the process,
 `shell/plugins.rs` decides which ones run. Nothing of a plugin is ever loaded into Smooth, so a bad one can end only itself. It is not a sandbox: the
 process has the rights of the user, which is why none is on by default and the settings say so.
 
