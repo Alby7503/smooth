@@ -547,6 +547,7 @@ Every plugin has a folder of its own here = Mỗi tiện ích có thư mục ri�
 It has ended = Tiện ích đã dừng
 Start again = Khởi động lại
 plugin.toml names no command = plugin.toml không chỉ định lệnh nào
+Needs a newer version of Smooth = Cần phiên bản Smooth mới hơn
 KB = KB
 MB = MB
 GB = GB

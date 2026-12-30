@@ -544,6 +544,7 @@ Every plugin has a folder of its own here = Každý plugin tu má vlastní slož
 It has ended = Plugin skončil
 Start again = Spustit znovu
 plugin.toml names no command = plugin.toml neuvádí žádný příkaz
+Needs a newer version of Smooth = Potřebuje novější verzi Smooth
 KB = KB
 MB = MB
 GB = GB

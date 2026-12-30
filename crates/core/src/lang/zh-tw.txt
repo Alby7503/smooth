@@ -546,6 +546,7 @@ Every plugin has a folder of its own here = 每個外掛程式在這裡都有自
 It has ended = 外掛程式已結束
 Start again = 重新啟動
 plugin.toml names no command = plugin.toml 未指定命令
+Needs a newer version of Smooth = 需要較新版本的 Smooth
 KB = KB
 MB = MB
 GB = GB

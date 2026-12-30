@@ -545,6 +545,7 @@ Every plugin has a folder of its own here = 플러그인마다 여기에 자체 
 It has ended = 플러그인이 종료되었습니다
 Start again = 다시 시작
 plugin.toml names no command = plugin.toml에 명령이 없습니다
+Needs a newer version of Smooth = 최신 버전의 Smooth가 필요합니다
 KB = KB
 MB = MB
 GB = GB

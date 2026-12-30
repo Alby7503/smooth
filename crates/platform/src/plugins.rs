@@ -1,6 +1,6 @@
 //! Plugins as processes: what they print comes in line by line, and they end when we do.
 use crate::util::thread;
-use std::fs::File;
+use std::fs::{File, OpenOptions};
 use std::io::{BufRead, BufReader, Read, Result, Seek, SeekFrom, Write};
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::os::windows::process::CommandExt;
@@ -19,6 +19,9 @@ const LINE: u64 = 256 << 10;
 const PAUSE: Duration = Duration::from_millis(100);
 /// Where its error output goes, next to `plugin.toml`; new with every start.
 const ERRORS: &str = "errors.txt";
+/// What we add to it begins like this, and there is an end to it.
+const OURS: &str = "Smooth does not use ";
+const MOST: usize = 50;
 
 pub enum Event {
     Line(String),
@@ -29,18 +32,27 @@ pub enum Event {
 /// Dropping it ends the process and everything that one started.
 pub struct Plugin {
     to: Sender<String>,
+    errors: PathBuf,
+    unused: Vec<String>,
     _job: Arc<OwnedHandle>,
 }
 impl Plugin {
     pub fn send(&self, line: String) {
         let _ = self.to.send(line);
     }
+    /// Tells whoever writes it, once, that something it says is of no use here.
+    pub fn unused(&mut self, what: String) {
+        if self.unused.len() < MOST && !self.unused.contains(&what) {
+            let _ = OpenOptions::new().append(true).open(&self.errors).and_then(|mut f| writeln!(f, "{OURS}{what}"));
+            self.unused.push(what);
+        }
+    }
 }
 
 pub fn start(dir: PathBuf, command: Vec<String>, post: impl Fn(Event) + Send + 'static) -> Result<Plugin> {
     let (to, lines) = channel::<String>();
     let job = Arc::new(job()?);
-    let theirs = job.clone();
+    let (theirs, errors) = (job.clone(), dir.join(ERRORS));
     thread("plugin", move || {
         let (mut input, output) = match spawn(&dir, &command, theirs) {
             Ok(x) => x,
@@ -57,19 +69,21 @@ pub fn start(dir: PathBuf, command: Vec<String>, post: impl Fn(Event) + Send + '
         }
         post(Event::End(last_words(&dir.join(ERRORS)).unwrap_or_default()));
     });
-    Ok(Plugin { to, _job: job })
+    Ok(Plugin { to, errors, unused: vec![], _job: job })
 }
 
 /// Holds the job until the process is in it. If nobody else wants it by then, that ends the process at once.
 fn spawn(dir: &Path, command: &[String], job: Arc<OwnedHandle>) -> Result<(ChildStdin, ChildStdout)> {
     let (name, args) = command.split_first().ok_or(std::io::ErrorKind::InvalidInput)?;
     let own = dir.join(name);
+    let errors = dir.join(ERRORS);
     let mut child = Command::new(if own.is_file() { own } else { name.into() })
         .args(args)
         .current_dir(dir)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(File::create(dir.join(ERRORS)).map_or(Stdio::null(), Into::into))
+        // Emptied, and from then on only added to, by it as well as by us.
+        .stderr(File::create(&errors).and_then(|_| OpenOptions::new().append(true).open(&errors)).map_or(Stdio::null(), Into::into))
         .creation_flags(CREATE_NO_WINDOW.0)
         .spawn()?;
     // shortcut: what it starts before this line outlives it, start it suspended once std hands out the thread
@@ -99,7 +113,7 @@ fn last_words(errors: &Path) -> Result<String> {
     f.seek(SeekFrom::Start(len.saturating_sub(4096)))?;
     let mut b = vec![];
     f.read_to_end(&mut b)?;
-    Ok(String::from_utf8_lossy(&b).lines().map(str::trim).rfind(|l| !l.is_empty()).unwrap_or_default().chars().take(300).collect())
+    Ok(String::from_utf8_lossy(&b).lines().map(str::trim).rfind(|l| !l.is_empty() && !l.starts_with(OURS)).unwrap_or_default().chars().take(300).collect())
 }
 
 #[cfg(test)]
@@ -126,6 +140,19 @@ mod tests {
         assert_eq!(line(&rx), "ready");
         p.send("hello\n".into());
         assert_eq!((line(&rx), line(&rx)), ("got hello".into(), "end: broken".into()));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+    #[test]
+    fn what_we_add_to_its_errors_is_not_its_last_word() {
+        let (mut p, rx, dir) = run("unused", "echo first>&2\r\necho ready\r\nset /p x=\r\necho.>&2");
+        assert_eq!(line(&rx), "ready");
+        for what in ["tone", "panel.picture", "tone"] {
+            p.unused(what.into());
+        }
+        p.send("go\n".into());
+        assert_eq!(line(&rx), "end: first");
+        let all = std::fs::read_to_string(dir.join(ERRORS)).unwrap();
+        assert_eq!(all.lines().map(str::trim).collect::<Vec<_>>(), ["first", "Smooth does not use tone", "Smooth does not use panel.picture", ""]);
         let _ = std::fs::remove_dir_all(dir);
     }
     #[test]

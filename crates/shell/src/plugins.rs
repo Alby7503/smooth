@@ -62,10 +62,16 @@ impl App {
             return;
         }
         let face = match e {
-            Event::Line(l) => match plugins::face(&l) {
-                Some(f) => Ok(f),
-                None => return,
-            },
+            Event::Line(l) => {
+                let (face, unused) = plugins::read(&l);
+                if let Some(p) = self.running.get_mut(&id) {
+                    unused.into_iter().for_each(|w| p.1.unused(w));
+                }
+                match face {
+                    Some(f) => Ok(f),
+                    None => return,
+                }
+            }
             Event::End(why) => {
                 self.running.remove(&id);
                 Err(why)

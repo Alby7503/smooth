@@ -546,6 +546,7 @@ Every plugin has a folder of its own here = Cada complemento tiene aquí su prop
 It has ended = El complemento ha terminado
 Start again = Iniciar de nuevo
 plugin.toml names no command = plugin.toml no indica ningún comando
+Needs a newer version of Smooth = Necesita una versión más reciente de Smooth
 KB = KB
 MB = MB
 GB = GB

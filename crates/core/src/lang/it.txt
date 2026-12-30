@@ -543,6 +543,7 @@ Every plugin has a folder of its own here = Ogni plugin ha qui la propria cartel
 It has ended = Il plugin è terminato
 Start again = Riavvia
 plugin.toml names no command = plugin.toml non indica alcun comando
+Needs a newer version of Smooth = Richiede una versione più recente di Smooth
 KB = KB
 MB = MB
 GB = GB

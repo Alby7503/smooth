@@ -543,6 +543,7 @@ Every plugin has a folder of its own here = У каждого плагина з�
 It has ended = Плагин завершил работу
 Start again = Запустить снова
 plugin.toml names no command = В plugin.toml не указана команда
+Needs a newer version of Smooth = Нужна более новая версия Smooth
 KB = КБ
 MB = МБ
 GB = ГБ

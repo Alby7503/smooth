@@ -544,6 +544,7 @@ Every plugin has a folder of its own here = Itt minden bővítménynek saját ma
 It has ended = A bővítmény leállt
 Start again = Újraindítás
 plugin.toml names no command = A plugin.toml nem ad meg parancsot
+Needs a newer version of Smooth = A Smooth újabb verziója kell hozzá
 KB = KB
 MB = MB
 GB = GB
