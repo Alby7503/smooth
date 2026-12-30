@@ -214,16 +214,20 @@ while ($true) {
 | `text` | what the island says, up to 40 characters |
 | `panel` | rows of the panel a click opens, up to 50: `[{"title": "main", "sub": "Failed", "url": "https://…"}]` |
 
-Every line replaces the one before, and lines that are not such JSON are skipped. A row with a `url` opens that page; only `http://` and
-`https://` work. A row with an `id` instead sends `{"click":"that id"}` to the standard input of the plugin, and an island without a panel sends
-`{"click":""}`. A row can have a `chart` of numbers from 0 to 1: one, as in `"chart": [0.6]`, is a bar, and more, the oldest first, are a line of
-the last 120. Print at most ten lines a second, and flush after each one: many languages hold output back when no one is watching.
+Every line replaces the one before. A row with a `url` opens that page; only `http://` and `https://` work. A row with an `id` instead sends
+`{"click":"that id"}` to the standard input of the plugin, and an island without a panel sends `{"click":""}`. A row can have a `chart` of numbers
+from 0 to 1: one, as in `"chart": [0.6]`, is a bar, and more, the oldest first, are a line of the last 120. Print at most ten lines a second, and
+flush after each one: many languages hold output back when no one is watching.
+
+What Smooth does not understand it leaves out, but never the rest of the line with it. So a plugin can use what only a newer Smooth has. If it is no use
+without it, it says so in `plugin.toml`, for example `needs = ["panel.chart"]`, and an older Smooth asks for an update instead of starting it.
+[docs/PLUGINS.md](docs/PLUGINS.md) has the reasons, and how the format is meant to grow.
 
 To Smooth an idle plugin costs about 0.3 MB and no processor time. The program itself is another matter: PowerShell alone takes some 70 MB, so
 for something you keep on all day a small compiled program is the better choice.
 
-What a plugin writes to its error output is in `errors.txt` next to `plugin.toml`, and its panel shows the last line when it ends. Smooth does not
-start it again by itself. After a change to `plugin.toml`, switch it off and on.
+What a plugin writes to its error output is in `errors.txt` next to `plugin.toml`, and its panel shows the last line when it ends. What Smooth left out is
+named there too. Smooth does not start it again by itself. After a change to `plugin.toml`, switch it off and on.
 
 When you switch a plugin off or Smooth ends, it is ended **together with everything it started**. A program that should stay open, such as an
 editor, has to be started with `explorer.exe "path"` or the flag `CREATE_BREAKAWAY_FROM_JOB`.

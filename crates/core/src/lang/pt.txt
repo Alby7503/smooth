@@ -547,6 +547,7 @@ Every plugin has a folder of its own here = Cada plugin tem sua própria pasta a
 It has ended = O plugin foi encerrado
 Start again = Iniciar de novo
 plugin.toml names no command = plugin.toml não indica nenhum comando
+Needs a newer version of Smooth = Precisa de uma versão mais recente do Smooth
 KB = KB
 MB = MB
 GB = GB

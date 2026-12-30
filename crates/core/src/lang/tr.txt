@@ -546,6 +546,7 @@ Every plugin has a folder of its own here = Her eklentinin burada kendi klasör�
 It has ended = Eklenti sona erdi
 Start again = Yeniden başlat
 plugin.toml names no command = plugin.toml bir komut belirtmiyor
+Needs a newer version of Smooth = Smooth'un daha yeni bir sürümü gerekiyor
 KB = KB
 MB = MB
 GB = GB

@@ -546,6 +546,7 @@ Every plugin has a folder of its own here = プラグインごとに専用のフ
 It has ended = プラグインが終了しました
 Start again = もう一度起動
 plugin.toml names no command = plugin.toml にコマンドが指定されていません
+Needs a newer version of Smooth = 新しいバージョンの Smooth が必要です
 KB = KB
 MB = MB
 GB = GB

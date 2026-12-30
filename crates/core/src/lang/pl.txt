@@ -543,6 +543,7 @@ Every plugin has a folder of its own here = Każda wtyczka ma tu swój folder
 It has ended = Zakończyła działanie
 Start again = Uruchom ponownie
 plugin.toml names no command = plugin.toml nie podaje polecenia
+Needs a newer version of Smooth = Wymaga nowszej wersji Smooth
 KB = KB
 MB = MB
 GB = GB
